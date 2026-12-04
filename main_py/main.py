@@ -7,8 +7,13 @@ import numpy as np
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("folder")
+    parser = argparse.ArgumentParser(
+        description="""Reads a folder of daily sales CSV files, 
+        cleans the rows, and writes a cleaned CSV plus a JSON 
+        summary of revenue. 
+        """
+    )
+    parser.add_argument("folder",help="Path to folder containing sales_*.csv files")
     args = parser.parse_args()
     folder = Path(args.folder)
 
