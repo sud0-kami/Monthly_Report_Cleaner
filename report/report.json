@@ -1,0 +1,12 @@
+{
+  "total_revenue": 4997.0,
+  "total_units": 92,
+  "revenue_by_product": {
+    "Cake": 3500.0,
+    "Coffee": 475.0,
+    "Juice": 360.0,
+    "Tea": 270.0,
+    "Biscuit": 200.0,
+    "Samosa": 192.0
+  }
+}

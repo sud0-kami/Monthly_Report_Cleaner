@@ -1,0 +1,17 @@
+product,quantity,price,customer_phone
+Tea,4,15,+91 98765 43224
+COFFEE ,2,25,98765-43225
+coffee,1,25,(987) 654-3226
+Biscuit,3
+Biscuit,6,10,98765.43228
+Samosa,2,12,+91-98765-43229
+samosa ,3,12,98765 43230
+Juice,abc,40,98765 43231
+Juice,1,40,98765 43232
+Cake,2,350,98765 43233
+CAKE,1,350,+91 98765 43234
+Tea,0,15,98765 43235
+Tea,2,fifteen,98765 43236
+Coffee,5,25,98765 43237
+  Biscuit  ,1,10,98765 43238
+ 
