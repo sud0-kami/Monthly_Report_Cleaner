@@ -112,7 +112,7 @@ def main():
     product_report_df = s2.reset_index()
     product_report_df = product_report_df.rename(columns={'index': 'product', 0: 'Revenue'})
 
-    with pd.ExcelWriter('report.xlsx', engine='openpyxl') as writer:
+    with pd.ExcelWriter('report/report.xlsx', engine='openpyxl') as writer:
         df_clean.to_excel(writer, sheet_name='Sales', index=False)
         df_unit_report.to_excel(writer, sheet_name='Summary', index=False)
         product_report_df.to_excel(writer, sheet_name='Report', index=False)
