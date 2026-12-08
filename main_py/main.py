@@ -4,6 +4,9 @@ from pathlib import Path
 import sys
 import json
 import numpy as np
+from openpyxl import load_workbook
+from openpyxl.styles import Alignment
+from openpyxl.styles import Font
 
 
 def main():
@@ -94,5 +97,76 @@ def main():
               "revenue_by_product": revenue_by_product}
     with open("report/report.json", "w") as f:
         json.dump(report, f,indent=2)
+
+
+    unit_report = {"total_revenue": float(total_revenue),
+                   "total_units": int(total_units),
+                   "rows written": len(df_clean),
+                   "rows skipped": empty_skipped,
+                   "incorrect quantity": incorrect_quantity,
+                   "incorrect price": incorrect_price}
+    s1 = pd.Series(unit_report)
+    df_unit_report = s1.reset_index()
+    df_unit_report = df_unit_report.rename(columns={'index': 'Summary', 0: 'total'})
+    s2= pd.Series(revenue_by_product)
+    product_report_df = s2.reset_index()
+    product_report_df = product_report_df.rename(columns={'index': 'product', 0: 'Revenue'})
+
+    with pd.ExcelWriter('report.xlsx', engine='openpyxl') as writer:
+        df_clean.to_excel(writer, sheet_name='Sales', index=False)
+        df_unit_report.to_excel(writer, sheet_name='Summary', index=False)
+        product_report_df.to_excel(writer, sheet_name='Report', index=False)
+    wb = load_workbook('report.xlsx')
+
+    for ws in wb.worksheets:
+        for col in ws.columns:
+            col_letter = col[0].column_letter
+            max_length = 0
+            for cell in col:
+                if cell.value is not None:
+                    cell_length = max(
+                        len(line) for line in str(cell.value).split("\n")
+                    )
+                    if cell_length > max_length:
+                        max_length = cell_length
+            ws.column_dimensions[col_letter].width = max_length + 3
+
+        column_to_align = ["B","C","D"]
+        for c_l in column_to_align:
+            for cell in ws[c_l]:
+                cell.alignment = Alignment(horizontal="left")
+        for cell in ws[1]:
+            cell.font = Font(bold=True)
+        if ws.title == "Sales":
+            ws.freeze_panes = "A2"
+        if ws.title == "Summary":
+            for row in ws.iter_rows(min_row=2):
+                col_a = row[0]
+                col_b = row[1]
+                if str(col_a.value).strip() == "total_revenue":
+                    col_b.number_format = '₹#,##0.00'
+                    ws.column_dimensions["B"].width = 10
+        if ws.title == "Report":
+            for cell in ws["B"][1:]:
+                cell.number_format = '₹#,##0.00'
+
+            last_row = ws.max_row
+            total_row = last_row + 1
+            left_align = Alignment(horizontal="left")
+
+            label_cell = ws[f"A{total_row}"]
+            label_cell.value = "Total"
+            label_cell.font = Font(bold=True)
+            label_cell.alignment = left_align
+
+            sum_cell = ws[f"B{total_row}"]
+            sum_cell.value = f"=SUM(B2:B{last_row})"
+            sum_cell.font = Font(bold=True)
+            sum_cell.number_format = '₹#,##0.00'
+            sum_cell.alignment = left_align
+
+            if (ws.column_dimensions["B"].width or 0) < 16:
+                ws.column_dimensions["B"].width = 16
+    wb.save("report.xlsx")
 if __name__ == "__main__":
     main()

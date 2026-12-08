@@ -1,10 +1,10 @@
 # Monthly Sales Report (pandas)
 
-Reads a folder of daily sales CSV files, cleans the rows, and writes a cleaned CSV plus a JSON summary of revenue.
+Reads messy daily sales CSV files, cleans them, and produces a CSV, a JSON summary and an Excel report.
 
 ## Setup
 
-```
+```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -12,40 +12,38 @@ pip install -r requirements.txt
 
 ## Usage
 
-Run it from the project folder:
-
-```
+```bash
 python main_py/main.py pd_sales_data
 ```
 
-The folder you pass in must contain files named `sales_YYYY-MM-DD.csv` with these columns:
+The argument is the folder that contains the sales CSV files.
 
-`product, quantity, price, customer_phone`
+## Input
+
+CSV files with these columns: `product, quantity, price, customer_phone`
 
 ## What it does
 
-- Reads every `sales_*.csv` file and adds a `date` column taken from the file name
-- Cleans product names (extra spaces removed, Title Case)
-- Keeps only the last 10 digits of the phone number
-- Skips rows that are empty, or where quantity or price is missing, not a number, or 0 or less
-- Prints a summary of rows read, written and skipped
+- Combines all the CSV files in the folder
+- Cleans product names and converts quantity and price to numbers
+- Treats empty rows and invalid quantity or price (text, zero, negative) as skipped or incorrect
+- Calculates total revenue, total units and revenue per product
 
 ## Output
 
-Written to the `report/` folder, which the program creates if it doesn't exist:
+The `report/` folder is created automatically.
 
-- `cleaned.csv`: the valid rows, with the date column
-- `report.json`: `total_revenue`, `total_units` and `revenue_by_product` (highest first)
+- `report/cleaned.csv`: the cleaned rows
+- `report/report.json`: total revenue, total units, revenue by product
+- `report/sales_report.xlsx`: Excel report with three sheets
+  - **Summary**: totals, rows written, rows skipped, incorrect quantity and price counts
+  - **Revenue by Product**: revenue per product with a `=SUM` total row
+  - **Cleaned Data**: all cleaned rows, header row frozen
 
-## Example (sample data)
+## Example result
 
 ```
-Files read: 4
-Rows read: 50
-Rows written: 38
-Empty rows skipped: 2
 Total revenue: 4997.0
 Total units: 92
-Incorrect Quantity: 5
-Incorrect Price: 5
+Rows written: 38
 ```
